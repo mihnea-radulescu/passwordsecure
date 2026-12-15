@@ -123,7 +123,7 @@ public partial class MainWindow : Window
 	}
 
 	private static readonly TimeSpan ClipboardClearDelay =
-		TimeSpan.FromMilliseconds(100);
+		TimeSpan.FromMilliseconds(50);
 
 	private bool _shouldAllowWindowClose;
 
@@ -215,8 +215,9 @@ public partial class MainWindow : Window
 	private async Task ClearClipboard()
 	{
 		await Clipboard!.SetTextAsync(string.Empty);
-		await Clipboard!.ClearAsync();
+		await Task.Delay(ClipboardClearDelay);
 
+		await Clipboard!.ClearAsync();
 		await Task.Delay(ClipboardClearDelay);
 	}
 }
