@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Avalonia.Controls;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using PasswordSecure.DomainModel;
 using PasswordSecure.DomainModel.CustomEventArgs;
@@ -115,11 +116,14 @@ public partial class MainWindow : Window
 
 	public async Task CloseWindow()
 	{
-		_shouldAllowWindowClose = true;
-		await Clipboard!.ClearAsync();
+		await ClearClipboard();
 
+		_shouldAllowWindowClose = true;
 		Close();
 	}
+
+	private static readonly TimeSpan ClipboardClearDelay =
+		TimeSpan.FromMilliseconds(100);
 
 	private bool _shouldAllowWindowClose;
 
@@ -206,5 +210,13 @@ public partial class MainWindow : Window
 				accountEntryCollection, hasChanged);
 
 		return accountEntryCollectionEventArgs;
+	}
+
+	private async Task ClearClipboard()
+	{
+		await Clipboard!.SetTextAsync(string.Empty);
+		await Clipboard!.ClearAsync();
+
+		await Task.Delay(ClipboardClearDelay);
 	}
 }
